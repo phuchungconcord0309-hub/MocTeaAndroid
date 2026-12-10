@@ -26,7 +26,7 @@ jobs:
 
       - name: Set Edge Function hook secret
         run: |
-          supabase secrets set --project-ref dvsthqtpxurnvucmlxdg \
+          supabase secrets set --yes --project-ref dvsthqtpxurnvucmlxdg \
             "MOC_PUSH_HOOK_SECRET=$MOC_PUSH_HOOK_SECRET"
 
       - name: Deploy push Edge Function
