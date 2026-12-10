@@ -59,7 +59,6 @@ begin
       'order', jsonb_build_object(
         'id', v_order.id,
         'order_code', v_order.order_code,
-        'public_order_code', v_order.public_order_code,
         'total_amount', v_order.total_amount,
         'status', v_order.status
       )
