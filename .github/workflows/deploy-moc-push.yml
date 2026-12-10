@@ -1,0 +1,37 @@
+name: Deploy Mộc Tea push backend
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+      MOC_PUSH_HOOK_SECRET: ${{ secrets.MOC_PUSH_HOOK_SECRET }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check required secrets
+        shell: bash
+        run: |
+          test -n "$SUPABASE_ACCESS_TOKEN" || { echo "Missing SUPABASE_ACCESS_TOKEN"; exit 1; }
+          test -n "$FIREBASE_SERVICE_ACCOUNT_JSON" || { echo "Missing FIREBASE_SERVICE_ACCOUNT_JSON"; exit 1; }
+          test -n "$MOC_PUSH_HOOK_SECRET" || { echo "Missing MOC_PUSH_HOOK_SECRET"; exit 1; }
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Set Edge Function secrets
+        run: |
+          supabase secrets set --project-ref dvsthqtpxurnvucmlxdg \
+            "FIREBASE_SERVICE_ACCOUNT_JSON=$FIREBASE_SERVICE_ACCOUNT_JSON" \
+            "MOC_PUSH_HOOK_SECRET=$MOC_PUSH_HOOK_SECRET"
+
+      - name: Deploy push Edge Function
+        working-directory: MocTea_Tao_APK_Tu_Dong/MocTeaAndroid
+        run: supabase functions deploy moc-push --project-ref dvsthqtpxurnvucmlxdg --no-verify-jwt
