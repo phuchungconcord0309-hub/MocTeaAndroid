@@ -1,0 +1,31 @@
+MOC TEA - HUONG DAN TAO APK TU DONG
+
+Ban khong can cai Android Studio. GitHub se tu dong build APK.
+
+BUOC 1 - TAO REPOSITORY
+1. Dang nhap GitHub.
+2. Bam dau + goc tren phai, chon New repository.
+3. Dat ten: MocTea-Android
+4. Chon Public hoac Private deu duoc, sau do bam Create repository.
+
+BUOC 2 - TAI MA NGUON LEN GITHUB
+1. Giai nen file ZIP nay tren may tinh.
+2. Mo thu muc MocTeaAndroid vua giai nen.
+3. Trong trang repository GitHub, bam link uploading an existing file.
+4. Keo tat ca file va thu muc BEN TRONG MocTeaAndroid vao trang GitHub (bao gom thu muc .github).
+   Neu khong thay .github tren may, bat hien file an trong File Explorer: View > Show > Hidden items.
+5. Cho upload xong, bam Commit changes.
+
+BUOC 3 - TAO APK
+1. Tren repository, bam tab Actions.
+2. Chon workflow "Tao APK Moc Tea" o cot ben trai.
+3. Bam Run workflow > Run workflow. (Neu workflow da tu chay sau khi upload thi khong can bam lai.)
+4. Cho den khi job co dau tick xanh.
+5. Mo lan chay do, keo xuong muc Artifacts, bam MocTea-APK de tai ve.
+6. Giai nen file tai ve; ben trong co app-debug.apk. Chuyen APK sang dien thoai Android va mo de cai dat.
+
+LUU Y
+- APK nay la ban cai thu/debug, chua phat hanh Google Play.
+- Dien thoai can cho phep cai ung dung tu nguon nay khi Android hoi.
+- Ung dung can Internet va mo website https://moctea.netlify.app/.
+- Quy trinh nay khong tu tao thong bao day khi ung dung dong.
