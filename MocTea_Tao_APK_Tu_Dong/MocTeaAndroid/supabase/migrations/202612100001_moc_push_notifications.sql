@@ -79,3 +79,23 @@ execute function public.moc_notify_new_order();
 -- After deploying the Edge Function and setting MOC_PUSH_HOOK_SECRET there,
 -- create the matching Vault secret with:
 -- select vault.create_secret('PASTE_THE_SAME_HOOK_SECRET', 'moc_push_hook_secret');
+
+
+-- Restore the red pending-order counter beside "XEM ĐƠN ĐẶT HÀNG".
+-- Exposes only an aggregate count, never customer or order details.
+create or replace function public.moc_pending_order_count()
+returns jsonb
+language sql
+security definer
+set search_path = pg_catalog, public
+as $$
+  select jsonb_build_object(
+    'success', true,
+    'count', count(*)::integer
+  )
+  from public.orders
+  where status = 'pending';
+$$;
+
+revoke all on function public.moc_pending_order_count() from public;
+grant execute on function public.moc_pending_order_count() to anon, authenticated;
