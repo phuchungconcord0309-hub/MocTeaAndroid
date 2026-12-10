@@ -1,0 +1,40 @@
+
+name: Build Mộc Tea APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Lay ma nguon
+        uses: actions/checkout@v4
+
+      - name: Cai Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Cai Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Cai Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Tao APK
+        working-directory: MocTea_Tao_APK_Tu_Dong/MocTeaAndroid
+        run: gradle assembleDebug
+
+      - name: Luu file APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MocTea-APK
+          path: MocTea_Tao_APK_Tu_Dong/MocTeaAndroid/app/build/outputs/apk/debug/app-debug.apk
