@@ -26,11 +26,6 @@ jobs:
         with:
           version: latest
 
-      - name: Set Edge Function hook secret
-        run: |
-          supabase secrets set --yes --project-ref dvsthqtpxurnvucmlxdg \
-            "MOC_PUSH_HOOK_SECRET=$MOC_PUSH_HOOK_SECRET"
-
       - name: Deploy push Edge Function
         working-directory: MocTea_Tao_APK_Tu_Dong/MocTeaAndroid
         run: supabase functions deploy moc-push --project-ref dvsthqtpxurnvucmlxdg --no-verify-jwt
