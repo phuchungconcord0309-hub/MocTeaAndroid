@@ -8,7 +8,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
       MOC_PUSH_HOOK_SECRET: ${{ secrets.MOC_PUSH_HOOK_SECRET }}
     steps:
       - name: Checkout repository
@@ -18,7 +17,6 @@ jobs:
         shell: bash
         run: |
           test -n "$SUPABASE_ACCESS_TOKEN" || { echo "Missing SUPABASE_ACCESS_TOKEN"; exit 1; }
-          test -n "$FIREBASE_SERVICE_ACCOUNT_JSON" || { echo "Missing FIREBASE_SERVICE_ACCOUNT_JSON"; exit 1; }
           test -n "$MOC_PUSH_HOOK_SECRET" || { echo "Missing MOC_PUSH_HOOK_SECRET"; exit 1; }
 
       - name: Install Supabase CLI
@@ -26,10 +24,9 @@ jobs:
         with:
           version: latest
 
-      - name: Set Edge Function secrets
+      - name: Set Edge Function hook secret
         run: |
           supabase secrets set --project-ref dvsthqtpxurnvucmlxdg \
-            "FIREBASE_SERVICE_ACCOUNT_JSON=$FIREBASE_SERVICE_ACCOUNT_JSON" \
             "MOC_PUSH_HOOK_SECRET=$MOC_PUSH_HOOK_SECRET"
 
       - name: Deploy push Edge Function
