@@ -14,6 +14,9 @@ create table if not exists public.moc_push_devices (
 alter table public.moc_push_devices enable row level security;
 revoke all on public.moc_push_devices from public, anon, authenticated;
 
+-- The Edge Function uses the service role to validate the manager PIN and save tokens.
+grant execute on function public.moc_view_orders_with_pin(text) to service_role;
+
 create or replace function public.moc_notify_new_order()
 returns trigger
 language plpgsql
