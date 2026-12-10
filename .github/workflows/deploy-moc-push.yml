@@ -28,4 +28,4 @@ jobs:
 
       - name: Deploy push Edge Function
         working-directory: MocTea_Tao_APK_Tu_Dong/MocTeaAndroid
-        run: supabase functions deploy moc-push --project-ref dvsthqtpxurnvucmlxdg --no-verify-jwt
+        run: supabase functions deploy moc-push --project-ref dvsthqtpxurnvucmlxdg --no-verify-jwt --yes
