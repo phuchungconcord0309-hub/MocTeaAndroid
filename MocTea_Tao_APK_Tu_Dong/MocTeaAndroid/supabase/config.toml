@@ -1,0 +1,2 @@
+[functions.moc-push]
+verify_jwt = false
