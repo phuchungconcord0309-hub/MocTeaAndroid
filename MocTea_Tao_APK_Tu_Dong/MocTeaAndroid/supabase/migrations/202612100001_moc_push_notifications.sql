@@ -1,7 +1,7 @@
 -- MOC Tea: FCM notifications to registered manager devices only.
 -- Run once in Supabase SQL Editor after deploying Edge Function "moc-push".
--- Before running, create a Vault secret named moc_push_hook_secret and set
--- the same value as Edge Function secret MOC_PUSH_HOOK_SECRET.
+-- Before running, create a Vault secret named moc_push_hook_secret with the same
+-- value as the Edge Function secret MOC_PUSH_HOOK_SECRET.
 
 create extension if not exists pg_net with schema extensions;
 
@@ -14,9 +14,11 @@ create table if not exists public.moc_push_devices (
 alter table public.moc_push_devices enable row level security;
 revoke all on public.moc_push_devices from public, anon, authenticated;
 
--- The Edge Function uses the service role to validate the manager PIN and save tokens.
+-- The Edge Function uses service_role to validate the manager PIN and save tokens.
 grant execute on function public.moc_view_orders_with_pin(text) to service_role;
 
+-- Deferred trigger reads the completed row at transaction commit. This matters
+-- because moc_create_order_v2 first inserts total_amount=0, then updates the total.
 create or replace function public.moc_notify_new_order()
 returns trigger
 language plpgsql
@@ -25,7 +27,16 @@ set search_path = public, net, vault
 as $$
 declare
   v_hook_secret text;
+  v_order public.orders%rowtype;
 begin
+  select * into v_order
+    from public.orders
+   where id = new.id;
+
+  if not found or v_order.status <> 'pending' then
+    return new;
+  end if;
+
   select decrypted_secret
     into v_hook_secret
     from vault.decrypted_secrets
@@ -46,11 +57,11 @@ begin
     body := jsonb_build_object(
       'action', 'send',
       'order', jsonb_build_object(
-        'id', new.id,
-        'order_code', new.order_code,
-        'public_order_code', new.public_order_code,
-        'total_amount', new.total_amount,
-        'status', new.status
+        'id', v_order.id,
+        'order_code', v_order.order_code,
+        'public_order_code', v_order.public_order_code,
+        'total_amount', v_order.total_amount,
+        'status', v_order.status
       )
     )
   );
@@ -59,11 +70,12 @@ end;
 $$;
 
 drop trigger if exists trg_moc_notify_new_order on public.orders;
-create trigger trg_moc_notify_new_order
+create constraint trigger trg_moc_notify_new_order
 after insert on public.orders
+deferrable initially deferred
 for each row
-when (new.status = 'pending')
 execute function public.moc_notify_new_order();
 
--- After adding the secret in Vault, run:
--- select vault.create_secret('PASTE_A_LONG_RANDOM_SECRET_HERE', 'moc_push_hook_secret');
+-- After deploying the Edge Function and setting MOC_PUSH_HOOK_SECRET there,
+-- create the matching Vault secret with:
+-- select vault.create_secret('PASTE_THE_SAME_HOOK_SECRET', 'moc_push_hook_secret');
