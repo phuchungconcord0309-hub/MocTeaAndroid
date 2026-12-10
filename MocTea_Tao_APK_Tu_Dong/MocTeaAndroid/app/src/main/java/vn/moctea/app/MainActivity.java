@@ -18,6 +18,10 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.view.Window;
 import android.widget.EditText;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.view.Gravity;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.core.app.ActivityCompat;
@@ -44,6 +48,7 @@ public class MainActivity extends Activity {
     private static final int NOTIFICATION_PERMISSION_REQUEST = 501;
     private final ExecutorService network = Executors.newSingleThreadExecutor();
     private String currentToken;
+    private Button notificationButton;
     private boolean pinDialogShowing = false;
 
     @Override public void onCreate(Bundle savedInstanceState) {
@@ -58,7 +63,7 @@ public class MainActivity extends Activity {
             currentToken = token;
             String registered = getSharedPreferences("moc_tea_push", MODE_PRIVATE)
                 .getString("registered_token", "");
-            if (!token.equals(registered)) runOnUiThread(() -> askManagerPin(token));
+            runOnUiThread(() -> updateNotificationButton(token, registered));
         });
 
         webView = new WebView(this);
@@ -85,9 +90,42 @@ public class MainActivity extends Activity {
                 return false;
             }
         });
-        setContentView(webView);
+        FrameLayout root = new FrameLayout(this);
+        root.addView(webView, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
+        ));
+        Button enableNotifications = new Button(this);
+        enableNotifications.setText("BẬT THÔNG BÁO ĐƠN MỚI");
+        enableNotifications.setTextSize(11);
+        enableNotifications.setAllCaps(false);
+        enableNotifications.setTextColor(android.graphics.Color.WHITE);
+        enableNotifications.setBackgroundTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(23, 61, 32)));
+        FrameLayout.LayoutParams buttonParams = new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START
+        );
+        buttonParams.setMargins(16, 0, 0, 24);
+        root.addView(enableNotifications, buttonParams);
+        enableNotifications.setOnClickListener(v -> {
+            if (currentToken == null || currentToken.isEmpty()) {
+                Toast.makeText(this, "Chưa lấy được mã thiết bị. Vui lòng thử lại sau.", Toast.LENGTH_LONG).show();
+                FirebaseMessaging.getInstance().getToken().addOnSuccessListener(token -> {
+                    currentToken = token;
+                    askManagerPin(token);
+                });
+            } else {
+                askManagerPin(currentToken);
+            }
+        });
+        notificationButton = enableNotifications;
+        setContentView(root);
         if (savedInstanceState == null) webView.loadUrl(HOME);
         else webView.restoreState(savedInstanceState);
+    }
+
+    private void updateNotificationButton(String token, String registeredToken) {
+        if (notificationButton == null) return;
+        boolean registered = token != null && token.equals(registeredToken);
+        notificationButton.setVisibility(registered ? View.GONE : View.VISIBLE);
     }
 
     private void askManagerPin(String token) {
@@ -151,17 +189,19 @@ public class MainActivity extends Activity {
                     if (success) {
                         getSharedPreferences("moc_tea_push", MODE_PRIVATE).edit()
                             .putString("registered_token", token).apply();
+                        if (notificationButton != null) notificationButton.setVisibility(View.GONE);
                         Toast.makeText(this, "Đã đăng ký nhận thông báo đơn hàng Mộc Tea!", Toast.LENGTH_LONG).show();
                     } else {
                         String message = result.optString("error", result.optString("message", "Chưa đăng ký được. Kiểm tra PIN và cấu hình máy chủ."));
                         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
-                        askManagerPin(token);
+                        if (notificationButton != null) notificationButton.setVisibility(View.VISIBLE);
                     }
                 });
             } catch (Exception e) {
                 runOnUiThread(() -> {
                     pinDialogShowing = false;
                     Toast.makeText(this, "Chưa kết nối được máy chủ thông báo. Bro thử lại sau nhé.", Toast.LENGTH_LONG).show();
+                    if (notificationButton != null) notificationButton.setVisibility(View.VISIBLE);
                 });
             } finally {
                 if (connection != null) connection.disconnect();
