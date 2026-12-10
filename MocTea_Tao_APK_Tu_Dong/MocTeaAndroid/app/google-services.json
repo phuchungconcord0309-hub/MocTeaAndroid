@@ -1,0 +1,28 @@
+{
+  "project_info": {
+    "project_number": "263045171837",
+    "project_id": "moctea-ac398",
+    "storage_bucket": "moctea-ac398.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:263045171837:android:90b454e3aa4e1c9c6e3f14",
+        "android_client_info": {
+          "package_name": "vn.moctea.app"
+        }
+      },
+      "api_key": [
+        {
+          "current_key": "AIzaSyCGQ7dsJclljUFdm0TY30Q1LtTxEN3P_KI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
